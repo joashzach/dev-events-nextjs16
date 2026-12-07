@@ -1,7 +1,7 @@
 import "server-only";
 import mongoose, { Schema, type HydratedDocument, type Model } from "mongoose";
 
-interface Event {
+export interface IEvent {
   title: string;
   slug: string;
   description: string;
@@ -20,7 +20,7 @@ interface Event {
   updatedAt: Date;
 }
 
-type EventDocument = HydratedDocument<Event>;
+type EventDocument = HydratedDocument<IEvent>;
 
 function createSlug(title: string): string {
   return title
@@ -72,7 +72,7 @@ function normalizeTime(value: string): string {
   return `${String(hours).padStart(2, "0")}:${match[2]}`;
 }
 
-const eventSchema = new Schema<Event>(
+const eventSchema = new Schema<IEvent>(
   {
     title: { type: String, required: true, trim: true },
     slug: {
@@ -135,5 +135,5 @@ eventSchema.pre("save", function (this: EventDocument) {
 });
 
 export const Event =
-  (mongoose.models.Event as Model<Event> | undefined) ??
-  mongoose.model<Event>("Event", eventSchema);
+  (mongoose.models.Event as Model<IEvent> | undefined) ??
+  mongoose.model<IEvent>("Event", eventSchema);

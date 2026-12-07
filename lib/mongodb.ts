@@ -15,7 +15,7 @@ const cached =
   globalForMongoose.mongoose ??
   (globalForMongoose.mongoose = { conn: null, promise: null });
 
-export async function connectToDatabase(): Promise<Mongoose> {
+export async function connectDB(): Promise<Mongoose> {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
     throw new Error("Please define the MONGODB_URI environment variable.");
