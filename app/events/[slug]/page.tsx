@@ -1,8 +1,8 @@
 import BookEvent from "@/components/BookEvent";
 import EventCard from "@/components/EventCard";
-import { IEvent } from "@/database/event.model";
+import { Booking } from "@/database";
+import type { IEvent } from "@/database/event.model";
 import { getSimilarEventsBySlug } from "@/lib/actions/event.actions";
-import { Tags } from "lucide-react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
@@ -14,14 +14,24 @@ const EventDetailItem = ({
   icon,
   alt,
   label,
+  width,
+  height,
 }: {
   icon: string;
   alt: string;
   label: string;
+  width: number;
+  height: number;
 }) => {
   return (
     <div className="flex-row-gap-2 items-center">
-      <Image src={icon} alt={alt} width={17} height={17} />
+      <Image
+        src={icon}
+        alt={alt}
+        width={width}
+        height={height}
+        style={{ height: "auto" }}
+      />
       <p> {label} </p>
     </div>
   );
@@ -49,6 +59,7 @@ const EventTags = ({ tags }: { tags: string[] }) => (
 );
 
 const EventDetailsPage = async ({
+
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -56,27 +67,32 @@ const EventDetailsPage = async ({
   const { slug } = await params;
 
   const request = await fetch(`${BASE_URL}/api/events/${slug}`);
-  const {
-    event: {
-      organizer,
-      description,
-      image,
-      overview,
-      date,
-      time,
-      location,
-      mode,
-      agenda,
-      audience,
-      tags,
-    },
-  } = await request.json();
-
-  if (!description) {
-    return notFound();
+  if (request.status === 404) {
+    notFound();
+  }
+  if (!request.ok) {
+    throw new Error(`Failed to load event (HTTP ${request.status}).`);
   }
 
-  const bookings = 10;
+  const { event }: { event?: IEvent & { _id: string } } = await request.json();
+  if (!event) {
+    notFound();
+  }
+  const {
+    organizer,
+    description,
+    image,
+    overview,
+    date,
+    time,
+    location,
+    mode,
+    agenda,
+    audience,
+    tags,
+  } = event;
+
+  const bookings = await Booking.countDocuments({ eventId: event._id }).exec();
 
   const similarEvents: IEvent[] = await getSimilarEventsBySlug(slug);
 
@@ -104,14 +120,36 @@ const EventDetailsPage = async ({
               icon="/icons/calendar.svg"
               alt="calender"
               label={date}
+              width={18}
+              height={18}
             />
-            <EventDetailItem icon="/icons/clock.svg" alt="clock" label={time} />
-            <EventDetailItem icon="/icons/pin.svg" alt="pin" label={location} />
-            <EventDetailItem icon="/icons/mode.svg" alt="mode" label={mode} />
+            <EventDetailItem
+              icon="/icons/clock.svg"
+              alt="clock"
+              label={time}
+              width={16}
+              height={16}
+            />
+            <EventDetailItem
+              icon="/icons/pin.svg"
+              alt="pin"
+              label={location}
+              width={16}
+              height={18}
+            />
+            <EventDetailItem
+              icon="/icons/mode.svg"
+              alt="mode"
+              label={mode}
+              width={20}
+              height={20}
+            />
             <EventDetailItem
               icon="/icons/audience.svg"
               alt="audience"
               label={audience}
+              width={20}
+              height={20}
             />
           </section>
 
@@ -137,7 +175,7 @@ const EventDetailsPage = async ({
               <p className="text-sm">Be the first to book your spot!</p>
             )}
 
-            <BookEvent />
+            <BookEvent eventId={String(event._id)} slug={slug} />
           </div>
         </aside>
       </div>

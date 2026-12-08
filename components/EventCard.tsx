@@ -26,8 +26,14 @@ const EventCard = ({ title, image, slug, location, date, time }: Props) => {
     >
       <Image src={image} alt={title} width={410} height={300} className="poster"/>
 
-      <div className="flex flex-row gap-2"> 
-        <Image src="/icons/pin.svg" alt="location" width={14} height={14} />
+      <div className="flex flex-row items-center gap-2">
+        <Image
+          src="/icons/pin.svg"
+          alt="location"
+          width={16}
+          height={18}
+          style={{ height: "auto" }}
+        />
         <p>{location}</p>
       </div>
 
@@ -35,11 +41,23 @@ const EventCard = ({ title, image, slug, location, date, time }: Props) => {
 
       <div className="datetime">
           <div>
-            <Image src="/icons/calendar.svg" alt="date" width={14} height={14} />
+            <Image
+              src="/icons/calendar.svg"
+              alt="date"
+              width={18}
+              height={18}
+              style={{ height: "auto" }}
+            />
             <p>{date}</p>
           </div>
           <div>
-            <Image src="/icons/clock.svg" alt="time" width={14} height={14} />
+            <Image
+              src="/icons/clock.svg"
+              alt="time"
+              width={16}
+              height={16}
+              style={{ height: "auto" }}
+            />
             <p>{time}</p>
           </div>
       </div>

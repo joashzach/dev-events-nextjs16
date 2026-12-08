@@ -4,7 +4,6 @@ import { Schibsted_Grotesk, Martian_Mono, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import LightRays from "@/components/LightRays";
-import { NavigationMenuBackdrop } from "@base-ui/react";
 
 const geist = Geist({
   subsets: ["latin"],

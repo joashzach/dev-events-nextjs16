@@ -51,6 +51,16 @@ function normalizeDate(value: string): string {
 }
 
 function normalizeTime(value: string): string {
+  const scheduleLabels = new Set([
+    "conference schedule",
+    "daily schedule",
+    "full-day event",
+    "full-day conference",
+  ]);
+  if (scheduleLabels.has(value.trim().toLowerCase())) {
+    return value.trim();
+  }
+
   const match = /^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?\s*(AM|PM)?$/i.exec(
     value.trim(),
   );

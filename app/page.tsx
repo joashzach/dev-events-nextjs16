@@ -1,7 +1,6 @@
 import EventCard from "@/components/EventCard";
 import ExploreBtn from "@/components/ExploreBtn";
 import type { IEvent } from "@/database/event.model";
-import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL
@@ -9,9 +8,6 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL
 export const instant = false;
 
 const Page = async () => {
-  'use cache';
-  cacheLife('hours')
-
   await connection();
 
   const response = await fetch(`${BASE_URL}/api/events`);
@@ -19,7 +15,7 @@ const Page = async () => {
 
   return (
     <section>
-      <h1 className="text-center"> The Hub for Every Dev <br /> Event You Can't Miss </h1>
+      <h1 className="text-center"> The Hub for Every Dev <br /> Event You Can&apos;t Miss </h1>
       <p className="text-center mt-5"> Hackathons, Meetups, Conferences, All in One Place </p>
 
       < ExploreBtn />
@@ -27,7 +23,7 @@ const Page = async () => {
       <div className="mt-20 space-y-7">
         <h3> Featured Events </h3>
 
-        <ul className="events">
+        <ul id="events" className="events">
           {events &&
             events.length > 0 &&
             events.map((event: IEvent) => (

@@ -9,6 +9,7 @@ import { Event } from "./event.model";
 
 interface Booking {
   eventId: Types.ObjectId;
+  slug: string;
   email: string;
   createdAt: Date;
   updatedAt: Date;
@@ -25,6 +26,11 @@ const bookingSchema = new Schema<Booking>(
       ref: "Event",
       required: true,
     },
+    slug: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     email: {
       type: String,
       required: true,
@@ -37,12 +43,16 @@ const bookingSchema = new Schema<Booking>(
 );
 
 bookingSchema.index({ eventId: 1 });
+bookingSchema.index({ eventId: 1, email: 1 }, { unique: true });
 
 bookingSchema.pre("save", async function (this: BookingDocument) {
-  // Check the reference before saving so bookings cannot target missing events.
-  const eventExists = await Event.exists({ _id: this.eventId });
+  // Ensure the slug and event reference identify the same event.
+  const eventExists = await Event.exists({
+    _id: this.eventId,
+    slug: this.slug,
+  });
   if (!eventExists) {
-    throw new Error(`Cannot create a booking for missing event ${this.eventId}.`);
+    throw new Error("Cannot create a booking for a missing or mismatched event.");
   }
 });
 
