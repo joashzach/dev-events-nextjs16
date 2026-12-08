@@ -1,6 +1,6 @@
 # DevEvent
 
-DevEvent is a web app for browsing developer events and booking a spot. Event details and bookings are stored in MongoDB.
+DevEvent is a web app for browsing event listings and booking a spot. Events are created through the API; an event-creation UI has not been developed yet. Event details and bookings are stored in MongoDB.
 
 ## Features
 
